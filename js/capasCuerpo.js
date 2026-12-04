@@ -1,7 +1,7 @@
 // Distribución didáctica por familias; todos los elementos de una familia
 // comparten la misma traslación para conservar sus relaciones anatómicas.
 export const FAMILIAS_CAPAS = [
- {nombre:'Piel y cabello', sistemas:['integumentary'], x:-1.05,y:1.02},
+ {nombre:'Solo piel', sistemas:['integumentary'], x:-1.05,y:1.02},
  {nombre:'Musculatura', sistemas:['muscular'], x:0,y:1.02},
  {nombre:'Huesos y tejidos de unión', sistemas:['skeletal','cartilage','connective'], x:1.05,y:1.02},
  {nombre:'Cardiovascular', sistemas:['cardiac','arterial','venous'], x:-1.05,y:-1.02},

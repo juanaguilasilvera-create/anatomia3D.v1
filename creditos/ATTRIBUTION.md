@@ -15,7 +15,11 @@ Source OBJ comments mention an older CC BY-SA 2.1 Japan license. The official cu
 
 BodyParts3D represents an adult male reference anatomy based on TARO MRI and anatomical illustration refinements. It is not a complete model of every possible human anatomical structure or variation. This interface is educational and is not a clinical tool.
 
-## Historical assets (not included in the current release)
+## Referencia femenina de descarga opcional — HuBMAP / Femora Atlas
+
+El proyecto permite descargar bajo demanda el modelo femenino `female-atlas.glb` del repositorio público https://github.com/zer01dollars/female-body-atlas, derivado del **HuBMAP 3D Reference Organ Set for Female v1.5**, licencia CC BY 4.0. Fuente original https://doi.org/10.48539/HBM352.BTSQ.586; atribución de la adaptación https://github.com/zer01dollars/female-body-atlas/blob/main/ATTRIBUTION.md. El GLB no se incluye en el ZIP inicial: se recupera por Internet o con el instalador incluido. No se equiparan las coberturas anatómicas femenina y masculina.
+
+## Antecedentes de los modelos femeninos
 
 Earlier repository revisions included female reference anatomy: Kristen Browne and Heidi Schlehlein, Human Reference Atlas / HuBMAP, *3D Reference Organ Set for Female v1.5* (2023). CC BY 4.0. Geometry adapted for this viewer.
 

@@ -1,5 +1,5 @@
 // Preferencias completamente independientes de la anatomía: 4 paletas × Día/Noche.
-const PALETAS=new Set(['real']);
+const PALETAS=new Set(['real','azul','naranja']);
 const POR_DEFECTO={paleta:'real',modo:'noche',texto:100,movimiento:false};
 const CLAVE='laboratorio3d_v25_apariencia';
 const $=id=>document.getElementById(id);
@@ -21,6 +21,7 @@ export function crearPreferencias(onChange=()=>{}){
   document.documentElement.style.colorScheme=prefs.modo==='dia'?'light':'dark';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',prefs.modo==='dia'?'#e9edf2':'#0c1119');
   document.querySelectorAll('[data-paleta]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.paleta===prefs.paleta)));
+  // El color se cambia únicamente desde el menú de las tres rayitas.
   $('tamanoTexto').value=String(prefs.texto);$('tamanoTextoValor').textContent=prefs.texto+'%';
   $('reducirAnimaciones').checked=prefs.movimiento;
   $('alternarDia').innerHTML=prefs.modo==='noche'?'☀ <span>Modo Día</span>':'☾ <span>Modo Noche</span>';
@@ -33,6 +34,7 @@ export function crearPreferencias(onChange=()=>{}){
  function cerrarMenu(){modal.hidden=true;fondo.hidden=true;abrir.setAttribute('aria-expanded','false');(focoAnterior||abrir).focus();}
  abrir.addEventListener('click',()=>modal.hidden?abrirMenu():cerrarMenu());$('cerrarMenu').addEventListener('click',cerrarMenu);fondo.addEventListener('click',cerrarMenu);
  document.querySelectorAll('[data-paleta]').forEach(b=>b.addEventListener('click',()=>actualizar({paleta:b.dataset.paleta})));
+
  $('alternarDia').addEventListener('click',()=>actualizar({modo:prefs.modo==='dia'?'noche':'dia'}));
  $('tamanoTexto').addEventListener('input',e=>actualizar({texto:Number(e.target.value)}));
  $('reducirAnimaciones').addEventListener('change',e=>actualizar({movimiento:e.target.checked}));

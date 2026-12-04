@@ -18,7 +18,7 @@ export function iniciarEscena(host){
  const fill=new THREE.DirectionalLight(0xe9e6ff,1.8);fill.position.set(2,1,-3);scene.add(fill);
  const point=new THREE.PointLight(0xffffff,10,5,2);point.position.set(1.6,2.2,1);scene.add(point);
  const rim=new THREE.DirectionalLight(0xb49aff,1.35);rim.position.set(-2,.8,-3);scene.add(rim);
- // fondo neutro de estudio. Se eliminan los círculos holográficos
+ // V12: fondo neutro de estudio. Se eliminan los círculos holográficos
  // y la plataforma para que la pieza anatómica sea el único protagonista.
  const platform=new THREE.Group();scene.add(platform);
  const grid=new THREE.Group();scene.add(grid);
@@ -108,7 +108,8 @@ export function iniciarEscena(host){
  function setTheme(paleta='real',modo='dia'){
   modoActual=modo;
   const dia=modo==='dia';
-  const fondo=dia?'#e9ecef':'#000000';
+  const fondos={real:{dia:'#e9ecef',noche:'#000000'},azul:{dia:'#edf4ff',noche:'#040c1b'},naranja:{dia:'#fff7ec',noche:'#100b06'}};
+  const fondo=(fondos[paleta]||fondos.real)[dia?'dia':'noche'];
   scene.background.set(fondo);scene.fog.color.set(fondo);
   renderer.toneMappingExposure=dia?1.12:1.20;
   hemisphere.intensity=dia?1.45:1.72;

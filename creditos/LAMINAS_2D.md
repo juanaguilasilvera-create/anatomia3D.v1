@@ -1,4 +1,4 @@
-# Referencias de láminas bidimensionales — V9
+# Referencias de láminas bidimensionales
 
 La aplicación enlaza imágenes de Wikimedia Commons bajo sus propias condiciones de licencia. No se presentan como fotografías de las mallas BodyParts3D. **Cada lámina dispone de un enlace directo a su página de origen**, donde pueden consultarse autoría, licencia y versiones. Las imágenes no están embebidas en el ZIP y requieren conexión a internet.
 

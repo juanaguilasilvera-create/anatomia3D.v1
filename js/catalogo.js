@@ -10,7 +10,7 @@ export const SISTEMAS=[
 {id:'respiratory',name:'Respiratorio',color:'#ce9da8',description:'Pulmones, vías aéreas y estructuras de respiración.'},
 {id:'digestive',name:'Digestivo',color:'#d69c6c',description:'Esófago, estómago, intestinos, vías biliares y fragmentos del hígado. El modelo local NO contiene el hígado completo.'},
 {id:'urinary',name:'Urinario',color:'#d9b0a2',description:'Riñones y vías urinarias.'},
-{id:'reproductive',name:'Reproductor',color:'#b795cf',description:'Órganos reproductores del modelo de referencia masculino.'},
+{id:'reproductive',name:'Reproductor',color:'#b795cf',description:'Órganos reproductores según la referencia masculina o femenina activa.'},
 {id:'lymphatic',name:'Linfático',color:'#acd06c',description:'Estructuras relacionadas con el sistema linfático.'},
 {id:'endocrine',name:'Endocrino',color:'#dcacdb',description:'Glándulas y estructuras de regulación hormonal.'},
 {id:'sensory',name:'Órganos sensoriales',color:'#799fe6',description:'Ojo, oído y estructuras sensoriales.'},

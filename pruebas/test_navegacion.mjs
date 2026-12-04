@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {comprobarRespuesta,construirBancoPractica} from '../js/practicaAnatomica.js';
+import {SISTEMAS_CLINICOS} from '../js/clinicaDatos.js';
+const femur={nombre:'Fémur izquierdo',alias:['femur','fémur']};
+assert.equal(comprobarRespuesta('fémur',femur),false,'No aceptar nombres laterales ambiguos');
+assert.equal(comprobarRespuesta('fémur izquierdo',femur),true);
+assert.equal(comprobarRespuesta('fémur derecho',femur),false);
+assert.equal(comprobarRespuesta('húmero izquierdo',femur),false);
+assert.equal(comprobarRespuesta('femur izquierdo',femur),true);
+assert.equal(comprobarRespuesta('tráquea',{nombre:'Tráquea',alias:['traquea']}),true);
+const pts=[{name:'Left femur',system:'skeletal'},{name:'Trachea',system:'respiratory'}];
+assert.ok(construirBancoPractica(pts).length>=2);
+assert.deepEqual(new Set(SISTEMAS_CLINICOS.map(s=>s.id)).size,SISTEMAS_CLINICOS.length);
+console.log('OK - lateralidad, temario y sistemas clínicos');

@@ -8,7 +8,10 @@ import {PERFILES_OCULARES,grupoMaterialOcular,materialOcular} from './ojoColor.j
 export class Atlas3D {
  constructor(api,manifest){
   this.api=api;this.active=true;this.manifest=manifest;this.parts=manifest.parts;this.partById=new Map(this.parts.map((p,i)=>[p.id,i]));
-  this.visible=new Set(['integumentary']);this.selected=-1;this.isolated=false;this.explode=0;
+  this.visible=new Set(['integumentary']);
+  // Ocultar todo el vello visible (cabello, cejas, pestañas y vello púbico).
+  this.ocultosVisuales=new Set(this.parts.flatMap((p,i)=>/\b(?:hair|eyebrow|eyelash|beard|moustache|mustache|whisker|brow|lash|vello|cabello|pelo|ceja|pestaña|pestañas|barba|bigote)\b/i.test(p.name||'')?[i]:[]));
+  this.selected=-1;this.isolated=false;this.explode=0;
   this.data=new Float32Array(Math.pow(2,Math.ceil(Math.log2(Math.max(1,this.parts.length))))*4);this.texWidth=this.data.length/4;
   this.stateTexture=new THREE.DataTexture(this.data,this.texWidth,1,THREE.RGBAFormat,THREE.FloatType);this.stateTexture.magFilter=THREE.NearestFilter;this.stateTexture.minFilter=THREE.NearestFilter;this.stateTexture.needsUpdate=true;
   this.boxes=this.parts.map(p=>new THREE.Box3(new THREE.Vector3(...p.bounds[0]),new THREE.Vector3(...p.bounds[1])));
@@ -18,7 +21,7 @@ export class Atlas3D {
   this.selectionPart=null;this.selectionBounds=null;this.selectionCenter=null;this.selectionIndices=null;this.selectionOwnGeometry=false;
   this.selectionMesh=null;this.selectionGhost=null;this.selectionRing=null;this.selectionLink=null;this.selectionBloom=null;this.wire=null;this.normalArrows=[];this.showWire=false;this.showNormals=false;
   this._materialesAntesDeSeleccion=null;this.returning=false;this.liftEnabled=true;this.liftAmount=.56;this.reducedMotion=false;this.liftProgress=0;this.floatOffset=new THREE.Vector3();this.floatTarget=new THREE.Vector3();
-  // la pieza aislada se traslada al CENTRO del escenario (sin copias ni anillos).
+  // V12: la pieza aislada se traslada al CENTRO del escenario (sin copias ni anillos).
   this.inspectionCenter=new THREE.Vector3(0,.9,0);this.inspectionProgress=0;
   this.transform={tx:0,ty:0,tz:0,rx:0,ry:0,rz:0,sx:1,sy:1,sz:1};this.partCountLoaded=0;this.pickerMaterial=new THREE.MeshBasicMaterial();
   this._setMaterials();this._setPickEvents();
@@ -99,11 +102,11 @@ export class Atlas3D {
  }
  pick(pointer){
   this.raycaster.setFromCamera(pointer,this.api.camera);let best=-1,minDist=Infinity;
-  if(this.selectionIndices&&this.selectionMesh){const hit=this.raycaster.intersectObject(this.selectionMesh,false).find(v=>!this.api.cut||this.api.plane.distanceToPoint(v.point)>=-.0001);if(!hit)return -1;const indice=this.selectionMesh.geometry.getAttribute('partIndex')?.getX(hit.face.a);return this.selectionIndices.includes(indice)?indice:-1;}
+  if(this.selectionIndices&&this.selectionMesh){const hit=this.raycaster.intersectObject(this.selectionMesh,false).find(v=>!this.api.cut||this.api.plane.distanceToPoint(v.point)>=-.0001);if(!hit)return -1;let fin=0;for(const i of this.selectionIndices){const g=this.pickMeshes[i].geometry;fin+=Math.floor((g.index?.count||g.attributes.position.count)/3);if(hit.faceIndex<fin)return i;}return -1;}
   // Primero AABB: evita raycasting exacto sobre miles de triángulos innecesarios.
   const skipSkin=this.explode===0&&this.visible.size>1&&this.visible.has('integumentary')&&this.systemMats.get('integumentary').opacity<.99;
   for(let i=0;i<this.parts.length;i++){
-   const p=this.parts[i],mesh=this.pickMeshes[i];if(!mesh)continue;
+   const p=this.parts[i],mesh=this.pickMeshes[i];if(!mesh||this.ocultosVisuales.has(i))continue;
    if(i!==this.selected&&(this.isolated||this.selectionIndices?.includes(i)||!this.visible.has(p.system)||skipSkin&&p.system==='integumentary'))continue;
    const tested=i===this.selected?this.selectionMesh:mesh;if(!tested)continue;
    if(i===this.selected){this.tmpBox.copy(this.selectionBounds||this.boxes[i]).applyMatrix4(tested.matrixWorld);}else{this.tmpBox.copy(this.boxes[i]).translate(this.offsets[i]);}
@@ -116,7 +119,7 @@ export class Atlas3D {
  }
  select(idOrIndex){
   const next=typeof idOrIndex==='string'?this.partById.get(idOrIndex):idOrIndex;
-  if(next===undefined||next<0||!this.pickMeshes[next])return false;
+  if(next===undefined||next<0||!this.pickMeshes[next]||this.ocultosVisuales.has(next))return false;
   if(this.selectionMesh){this._restaurarCapas();this._descartarSeleccionVisual();}
   this.selectionPart=null;this.selectionIndices=null;this.selectionBounds=null;this.selectionCenter=null;this.selectionOwnGeometry=false;
   // Conservar la preferencia de levitación al cambiar de componente.
@@ -137,7 +140,7 @@ export class Atlas3D {
  /* Ensambla un órgano a partir de varias geometrías REALES y lo aísla en el mismo visor.
     La malla combinada es temporal, nunca sustituye los archivos del atlas. */
  selectGroup(id,nombre,indices,nota=''){
-  const elegidos=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<this.parts.length&&this.pickMeshes[i]?.geometry);
+  const elegidos=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<this.parts.length&&!this.ocultosVisuales.has(i)&&this.pickMeshes[i]?.geometry);
   if(!elegidos.length)return false;
   const geometry=mergeGeometries(elegidos.map(i=>this.pickMeshes[i].geometry),false);
   if(!geometry)return false;
@@ -198,7 +201,7 @@ export class Atlas3D {
  setLift(enabled){this.liftEnabled=Boolean(enabled);}
  setLiftAmount(amount){this.liftAmount=THREE.MathUtils.clamp(Number(amount),0,1);}
  returnSelection(){if(this.selected<0)return;this.clearSelection();}
- // sin geometría decorativa (anillos, enlaces holográficos o fantasmas).
+ // V12: sin geometría decorativa (anillos, enlaces holográficos o fantasmas).
  _createSelectionFX(){}
  _removeSelectionFX(){}
  animate(now,delta=.016){
@@ -221,8 +224,8 @@ export class Atlas3D {
    const bounds=this.selectionBounds||this.boxes[this.selected];
    const tam=bounds.getSize(this._liftSize||(this._liftSize=new THREE.Vector3()));
    const escala=Math.max(tam.x,tam.y,tam.z,.01);
-   const altura=THREE.MathUtils.clamp(escala*.20,.004,.12)*fuerza;
-   const oscilacion=THREE.MathUtils.clamp(escala*.09,.002,.045)*fuerza;
+   const altura=THREE.MathUtils.clamp(escala*.18,.014,.12)*fuerza;
+   const oscilacion=THREE.MathUtils.clamp(escala*.05,.007,.035)*fuerza;
    // La oscilación se aplica a la matriz 3D, no al panel HTML.
    this.floatOffset.y+=(altura+oscilacion*Math.sin(now*.0026))*this.liftProgress*this.inspectionProgress;
   }
@@ -241,7 +244,7 @@ export class Atlas3D {
  setVisible(set){this.visible=new Set(set);this.isolated=false;this.recompute();}
  toggleSystem(system,enabled){if(enabled)this.visible.add(system);else this.visible.delete(system);this.recompute();}
  setIsolate(enabled){if(this.selected<0)return;this.isolated=Boolean(enabled);this.recompute();}
- visibleBounds(){return this.boxes.flatMap((b,i)=>this.pickMeshes[i]&&this.visible.has(this.parts[i].system)?[b.clone().translate(this.offsets[i])]:[]);}
+ visibleBounds(){return this.boxes.flatMap((b,i)=>this.pickMeshes[i]&&!this.ocultosVisuales.has(i)&&this.visible.has(this.parts[i].system)?[b.clone().translate(this.offsets[i])]:[]);}
  setExplode(value){this.explode=Math.max(0,Math.min(1,value));this.recompute();}
  recompute(){
   const seleccionados=this.selectionIndices?new Set(this.selectionIndices):null;
@@ -253,7 +256,7 @@ export class Atlas3D {
    // En contexto (isolate=false) no debe aparecer doble geometría.
    const perteneceAlConjunto=seleccionados?.has(i)===true;
    const visible=this.isolated?false:(this.visible.has(p.system)||i===this.selected);
-   this.data[i*4+3]=visible&&i!==this.selected&&!perteneceAlConjunto?1:0;
+   this.data[i*4+3]=visible&&!this.ocultosVisuales.has(i)&&i!==this.selected&&!perteneceAlConjunto?1:0;
    const mesh=this.pickMeshes[i];if(mesh){mesh.position.copy(off);mesh.updateMatrix();mesh.updateMatrixWorld(true);}
   }
   this.stateTexture.needsUpdate=true;

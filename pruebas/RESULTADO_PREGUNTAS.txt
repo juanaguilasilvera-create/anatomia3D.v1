@@ -1,0 +1,21 @@
+RESULTADOS DE AUDITORÍA
+OK | IDs HTML sin duplicados
+OK | Solo un CSS consolidado
+OK | Hoja CSS referenciada existente
+OK | Tutor de preguntas y voz integrado
+OK | Sin controles antiguos de chat en el tutor
+OK | El tutor no necesita API remota
+OK | Menú de colores único
+OK | Control masculino/femenino único
+OK | Panel matemático independiente
+OK | Cortes 3D disponibles
+OK | Exploración clínica disponible
+OK | Inicio de aplicación importado
+OK | Servidor médico incluido
+OK | 15 bloques del modelo conservados
+OK | Manifiesto anatómico JSON válido
+OK | Módulos JS presentes
+OK | Estilos no históricos
+Botones HTML: 106 IDs con JS no encontrado textualmente: 2
+ATENCIÓN (pueden tener delegación o CSS): itab-anatomia, itab-control
+IMPORTANTE: la auditoría estática no certifica ejecución WebGL ni voz en Windows

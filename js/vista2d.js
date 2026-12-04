@@ -72,15 +72,15 @@ export function crearVista2D(api,avisar=()=>{},obtenerAtlas=()=>null,obtenerCaja
   const btn=document.createElement('button');btn.type='button';btn.textContent=`Modelo · ${VISTAS[vistaActual].nombre}`;btn.classList.toggle('active',origen==='captura');btn.addEventListener('click',mostrarCaptura);opciones.append(btn);
   referencias.forEach((ref,i)=>{
    const b=document.createElement('button');b.type='button';b.className='lamina-referencia';b.classList.toggle('active',origen==='externa'&&indiceExterno===i);b.title=ref.titulo;
-   const img=document.createElement('img');img.src=ref.miniatura;img.alt='Miniatura de referencia';img.loading='eager';
-   const txt=document.createElement('span');txt.textContent=`Referencia ${i+1}: ${nombre()}`;b.append(img,txt);b.addEventListener('click',()=>mostrarReferencia(i));opciones.append(b);
+   const img=document.createElement('img');img.src=ref.miniatura;img.alt='Miniatura de referencia';img.loading='lazy';
+   const txt=document.createElement('span');txt.textContent=`Lámina relacionada ${i+1}: ${nombre()}`;b.append(img,txt);b.addEventListener('click',()=>mostrarReferencia(i));opciones.append(b);
   });
  }
  function mostrarCaptura(){
   origen='captura';indiceExterno=-1;resetZoom();llenarBotones();
   titulo.textContent=`${VISTAS[vistaActual].nombre} · ${seleccion?nombre():obtenerCajaExterna()?'Especie importada':'Cuerpo humano'}`;
-  tipo.textContent='Proyección ortográfica de geometría 3D';
-  descripcion.textContent='Proyección geométrica real con cámara ortográfica. Conserva las dimensiones relativas; no es una fotografía clínica ni muestra tejidos ausentes del modelo.';
+  tipo.textContent='Vista 2D generada desde el modelo';
+  descripcion.textContent='Imagen generada desde el modelo anatómico seleccionado. Puedes comparar esta vista con las ilustraciones relacionadas que aparecen debajo. No es una radiografía clínica.';
   fuente.hidden=true;pantalla();
   if(captura)imagen.src=captura;else{imagen.removeAttribute('src');pantalla('Regresa a la vista 3D y vuelve a generar la proyección.',true);}
  }
@@ -98,7 +98,7 @@ export function crearVista2D(api,avisar=()=>{},obtenerAtlas=()=>null,obtenerCaja
   estado.textContent=`Buscando referencias de ${nombre()}…`;
   try{
    const items=rapidaClave===seleccion.name&&refsRapidas.length?refsRapidas:await buscarImagenesReferenciadas(seleccion,{signal:consulta.signal});if(token!==revision||modo!=='2d')return;
-   referencias=items;llenarBotones();estado.textContent=items.length?`${items.length} imágenes con fuente. Elige una referencia.`:'No se encontraron imágenes verificables; la proyección ortográfica sigue disponible.';
+   referencias=items;llenarBotones();estado.textContent=items.length?`${items.length} ilustraciones relacionadas con fuente; revisa su correspondencia con la estructura.`:'No se encontraron ilustraciones relacionadas; la vista del modelo sigue disponible.';
   }catch(e){if(e?.name==='AbortError'||token!==revision)return;estado.textContent='No se pudieron obtener imágenes externas. La proyección local sigue disponible.';}
  }
  function setProjection(name){
@@ -124,7 +124,7 @@ export function crearVista2D(api,avisar=()=>{},obtenerAtlas=()=>null,obtenerCaja
    refsRapidas=items;rapidaGaleria.replaceChildren();
    for(const [i,ref] of items.slice(0,3).entries()){
     const b=document.createElement('button');b.type='button';b.title='Abrir referencia '+(i+1)+' con su licencia';
-    const img=document.createElement('img');img.src=ref.miniatura;img.alt='Imagen relacionada: '+nombre();img.loading='eager';
+    const img=document.createElement('img');img.src=ref.miniatura;img.alt='Imagen relacionada: '+nombre();img.loading='lazy';
     b.append(img);b.addEventListener('click',()=>{
      setMode('2d');referencias=refsRapidas;llenarBotones();mostrarReferencia(i);
     });rapidaGaleria.append(b);
